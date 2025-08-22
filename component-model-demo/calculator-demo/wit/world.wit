@@ -1,0 +1,26 @@
+package component:calculator-demo;
+
+interface calc-types {
+    record calculation {
+        a: f64,
+        b: f64,
+        operation: string,
+    }
+    
+    record calc-result {
+        value: f64,
+        description: string,
+    }
+}
+
+interface calc-ops {
+    use calc-types.{calculation, calc-result};
+    
+    calculate: func(calc: calculation) -> calc-result;
+    factorial: func(n: u32) -> u64;
+    fibonacci: func(n: u32) -> list<u64>;
+}
+
+world calculator {
+    export calc-ops;
+}

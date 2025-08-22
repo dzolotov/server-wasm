@@ -1,0 +1,13 @@
+{
+  "listeners": {
+    "0.0.0.0:8080": { 
+      "pass": "applications/wasm" 
+    }
+  },
+  "applications": {
+    "wasm": {
+      "type": "wasm-wasi-component",
+      "component": "/www/hello_wasi_http.wasm"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.28-latest
+    container_name: envoy-wasm
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml
+      - ./target/wasm32-unknown-unknown/release/envoy_filter.wasm:/etc/envoy/filter.wasm
+    ports:
+      - "10000:10000"
+      - "9901:9901"
+    command: ["/usr/local/bin/envoy", "-c", "/etc/envoy/envoy.yaml", "--log-level", "info"]

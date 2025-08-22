@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # NGINX Unit с WASI Component
+  unit-wasm:
+    image: unit:wasm
+    container_name: unit-wasi-component
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./target/wasm32-wasip2/release/hello_wasi_http.wasm:/www/hello_wasi_http.wasm:ro
+      - ./unit.json:/docker-entrypoint.d/10-wasm.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Для сравнения - обычный Docker с Node.js
+  node-app:
+    image: node:20-alpine
+    container_name: node-comparison
+    ports:
+      - "3000:3000"
+    command: |
+      sh -c "
+        cat > app.js << 'EOF'
+        const http = require('http');
+        const startTime = Date.now();
+        
+        http.createServer((req, res) => {
+          const response = {
+            message: 'Hello from Docker Node.js',
+            runtime: 'Node.js ' + process.version,
+            uptime_ms: Date.now() - startTime,
+            memory_mb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+            cold_start_ms: 3000
+          };
+          
+          res.writeHead(200, {'Content-Type': 'application/json'});
+          res.end(JSON.stringify(response));
+        }).listen(3000);
+        
+        console.log('Node.js server on :3000');
+        console.log('Startup time:', Date.now() - startTime, 'ms');
+        console.log('Memory:', Math.round(process.memoryUsage().heapUsed / 1024 / 1024), 'MB');
+        EOF
+        node app.js
+      "
+    mem_limit: 512m
+    cpus: 1.0
